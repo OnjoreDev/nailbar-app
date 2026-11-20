@@ -21,14 +21,17 @@ Route::middleware('auth')->group(function () {
 });
 
 // 2. Direct Dashboard Alias for Breeze Login Redirect
-Route::middleware(['auth', 'role:merchant'])->get('/dashboard', [BookingsController::class, 'merchantDashboard'])->name('dashboard');
+Route::middleware(['auth', 'role:merchant'])
+    ->get('/dashboard', [BookingsController::class, 'merchantDashboard'])
+    ->name('dashboard');
 
 // 3. Merchant Dashboard Group & Services CRUD
 Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant.')->group(function () {
     Route::get('/dashboard', [BookingsController::class, 'merchantDashboard'])->name('dashboard');
     Route::resource('services', ServiceController::class);
+    Route::patch('/bookings/{booking}/status', [BookingsController::class, 'updateStatus'])
+        ->name('bookings.update-status');
 });
-
 // 4. Booking & Payment Flow
 Route::get('/booking/payment', [PaymentController::class, 'showPayment'])->name('booking.payment');
 Route::post('/booking/initiate-stk', [PaymentController::class, 'initiateStkPayment'])->name('booking.initiate-stk');

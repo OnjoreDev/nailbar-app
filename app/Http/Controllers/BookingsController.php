@@ -126,17 +126,19 @@ class BookingsController extends Controller
     public function updateStatus(Request $request, Booking $booking)
     {
         $merchant = Auth::user()->merchant;
-        abort_if($booking->merchant_id !== $merchant->id, 403);
+        abort_if(!$merchant || $booking->merchant_id !== $merchant->id, 403);
 
-        $request->validate([
+        $validated = $request->validate([
             'status'         => 'required|in:pending,confirmed,completed,cancelled',
-            'payment_status' => 'required|in:pending,paid,failed',
+            'payment_status' => 'nullable|in:pending,paid,failed',
         ]);
 
-        $booking->update([
-            'status'         => $request->status,
-            'payment_status' => $request->payment_status,
-        ]);
+        $data = ['status' => $validated['status']];
+        if ($request->filled('payment_status')) {
+            $data['payment_status'] = $validated['payment_status'];
+        }
+
+        $booking->update($data);
 
         return back()->with('success', 'Booking status updated successfully.');
     }
