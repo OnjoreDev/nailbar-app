@@ -41,7 +41,7 @@ class PaymentController extends Controller
         $amount = 500; // Default deposit amount
 
         // Test override: If the phone number matches, set amount to 1 KSh
-        if ($phone === '0713420287' || $phone === '254713420287') {
+        if ($phone === '0713420287' || $phone === '254713420287' || $phone === '0717149701') {
             $amount = 1;
         }
 

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Merchant;
-use App\Models\Service;
+// use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth; // <-- Fixes the Intelephense missing import warning
 use Carbon\Carbon;
@@ -25,7 +25,7 @@ class BookingsController extends Controller
         // Fetch booking counts per day for this merchant for the month
         $bookedCounts = Booking::where('merchant_id', $merchant->id)
             ->whereBetween('booking_date', [$startOfMonth->toDateString(), $endOfMonth->toDateString()])
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->where($this->activeBookingFilter())
             ->selectRaw('DATE(booking_date) as date, count(*) as total')
             ->groupBy('date')
             ->pluck('total', 'date');
@@ -48,7 +48,7 @@ class BookingsController extends Controller
         $existingBooking = Booking::where('merchant_id', $merchant->id)
             ->where('booking_date', $request->booking_date)
             ->where('client_phone', $request->client_phone)
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->where($this->activeBookingFilter())
             ->exists();
 
         if ($existingBooking) {
@@ -57,10 +57,10 @@ class BookingsController extends Controller
             ])->withInput();
         }
 
-        // Check daily cap (Max 10 clients)[cite: 7]
+        // Check daily cap (Max 10 clients)
         $dailyBookingsCount = Booking::where('merchant_id', $merchant->id)
             ->where('booking_date', $request->booking_date)
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->where($this->activeBookingFilter())
             ->count();
 
         if ($dailyBookingsCount >= 10) {
@@ -141,5 +141,18 @@ class BookingsController extends Controller
         $booking->update($data);
 
         return back()->with('success', 'Booking status updated successfully.');
+    }
+
+    private function activeBookingFilter()
+    {
+        return function ($query) {
+            $query->where(function ($q) {
+                $q->where('payment_method', 'mpesa')
+                    ->where('payment_status', 'paid');
+            })->orWhere(function ($q) {
+                $q->where('payment_method', 'cash')
+                    ->whereIn('status', ['pending', 'confirmed']);
+            });
+        };
     }
 }
