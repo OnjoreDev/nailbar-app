@@ -152,6 +152,16 @@ class BookingsController extends Controller
         return back()->with('success', 'Booking status updated successfully.');
     }
 
+    public function show(Booking $booking)
+    {
+        $merchant = Auth::user()->merchant;
+        abort_if(!$merchant || $booking->merchant_id !== $merchant->id, 403);
+
+        $booking->load('service');
+
+        return view('merchant.bookings.show', compact('merchant', 'booking'));
+    }
+
     private function activeBookingFilter()
     {
         return function ($query) {

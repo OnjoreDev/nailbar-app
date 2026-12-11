@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('welcome');
 
 // 1. Breeze Auth Routes
 require __DIR__ . '/auth.php';
@@ -54,6 +54,7 @@ Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant
     Route::get('/reports', [DashboardController::class, 'merchantReports'])->name('reports');
     Route::get('/reports/export', [DashboardController::class, 'exportCsv'])->name('reports.export');
     Route::resource('services', ServiceController::class);
+    Route::get('/bookings/{booking}', [BookingsController::class, 'show'])->name('bookings.show');
     Route::patch('/bookings/{booking}/status', [BookingsController::class, 'updateStatus'])
         ->name('bookings.update-status');
 });

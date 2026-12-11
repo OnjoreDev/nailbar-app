@@ -66,6 +66,7 @@ class PaymentController extends Controller
                 'payment_status'      => 'pending',
                 'status'              => 'pending',
                 'notes'               => $draft['notes'] ?? null,
+                'inspiration_images' => $draft['inspiration_images'] ?? [],
                 'checkout_request_id' => $response['CheckoutRequestID'],
                 'merchant_request_id' => $response['MerchantRequestID'] ?? null,
             ]);
@@ -101,6 +102,7 @@ class PaymentController extends Controller
             'payment_status' => 'pending',
             'status'         => 'pending',
             'notes'          => $draft['notes'] ?? null,
+            'inspiration_images' => $draft['inspiration_images'] ?? [],
         ]);
 
         // Clear draft

@@ -70,18 +70,23 @@
                                         </span>
                                     </td>
                                     <td class="p-4 pr-6">
-                                        <form action="{{ route('merchant.bookings.update-status', $booking->id) }}" method="POST" class="flex items-center gap-2">
-                                            @csrf
-                                            @method('PATCH')
-                                            <select name="status" class="text-xs rounded-lg border-gray-200 py-1 px-2 focus:ring-pink-500">
-                                                <option value="pending" {{ $booking->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                                <option value="confirmed" {{ $booking->status === 'confirmed' ? 'selected' : '' }}>Confirmed</option>
-                                                <option value="completed" {{ $booking->status === 'completed' ? 'selected' : '' }}>Completed</option>
-                                                <option value="cancelled" {{ $booking->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                                            </select>
-                                            <input type="hidden" name="payment_status" value="{{ $booking->payment_status }}">
-                                            <button type="submit" class="px-3 py-1 bg-gray-900 text-white rounded-lg text-xs hover:bg-gray-800 transition">Save</button>
-                                        </form>
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('merchant.bookings.show', $booking->id) }}" class="px-3 py-1 bg-pink-50 text-pink-700 hover:bg-pink-100 rounded-lg text-xs font-semibold transition">
+                                                Show
+                                            </a>
+                                            <form action="{{ route('merchant.bookings.update-status', $booking->id) }}" method="POST" class="flex items-center gap-2">
+                                                @csrf
+                                                @method('PATCH')
+                                                <select name="status" class="text-xs rounded-lg border-gray-200 py-1 px-2 focus:ring-pink-500">
+                                                    <option value="pending" {{ $booking->status === 'pending' ? 'selected' : '' }}>Pending</option>
+                                                    <option value="confirmed" {{ $booking->status === 'confirmed' ? 'selected' : '' }}>Confirmed</option>
+                                                    <option value="completed" {{ $booking->status === 'completed' ? 'selected' : '' }}>Completed</option>
+                                                    <option value="cancelled" {{ $booking->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                                </select>
+                                                <input type="hidden" name="payment_status" value="{{ $booking->payment_status }}">
+                                                <button type="submit" class="px-3 py-1 bg-gray-900 text-white rounded-lg text-xs hover:bg-gray-800 transition">Save</button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
