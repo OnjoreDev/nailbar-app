@@ -19,7 +19,7 @@
             <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
                 <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
+                        <a href="{{ auth()->check() ? route('dashboard') : url('/') }}" class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-pink-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-pink-600/20">
                                 💅
                             </div>
@@ -29,11 +29,29 @@
 
                     <!-- Navigation Links / User Dropdown Menu -->
                     <div class="flex items-center gap-4">
-                        <a href="{{ route('dashboard') }}" class="text-sm font-medium text-gray-600 hover:text-gray-950 transition">
-                            Dashboard
-                        </a>
-                        
                         @auth
+                            <a href="{{ route('dashboard') }}" class="text-sm font-medium text-gray-600 hover:text-gray-950 transition">
+                                Dashboard
+                            </a>
+
+                            @role('merchant')
+                                <a href="{{ route('merchant.analytics') }}" class="hidden sm:inline-block text-sm font-medium {{ request()->routeIs('merchant.analytics') ? 'text-pink-600 font-semibold' : 'text-gray-600 hover:text-gray-950' }} transition">
+                                    Analytics
+                                </a>
+                                <a href="{{ route('merchant.reports') }}" class="hidden sm:inline-block text-sm font-medium {{ request()->routeIs('merchant.reports') ? 'text-pink-600 font-semibold' : 'text-gray-600 hover:text-gray-950' }} transition">
+                                    Reports
+                                </a>
+                            @endrole
+
+                            @role('admin')
+                                <a href="{{ route('admin.users') }}" class="hidden sm:inline-block text-sm font-medium {{ request()->routeIs('admin.users') ? 'text-pink-600 font-semibold' : 'text-gray-600 hover:text-gray-950' }} transition">
+                                    Users
+                                </a>
+                                <a href="{{ route('admin.reports') }}" class="hidden sm:inline-block text-sm font-medium {{ request()->routeIs('admin.reports') ? 'text-pink-600 font-semibold' : 'text-gray-600 hover:text-gray-950' }} transition">
+                                    All Reports
+                                </a>
+                            @endrole
+
                             <div class="relative ml-3" x-data="{ open: false }">
                                 <button @click="open = ! open" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition text-sm font-semibold text-gray-700 focus:outline-none">
                                     <span>{{ Auth::user()->name }}</span>
@@ -75,6 +93,6 @@
         <footer class="bg-white border-t border-gray-200 py-8 text-center text-sm text-gray-500 mt-20">
             <p>&copy; {{ date('Y') }} NailPro SaaS. Built with Laravel & Tailwind CSS.</p>
         </footer>
-@stack('scripts')
+        @stack('scripts')
     </body>
 </html>

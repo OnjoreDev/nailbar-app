@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-6">
         <h2 class="text-xl font-bold text-gray-900">
-            {{ __('Welcome back') }}
+            {{ __('Welcome back!') }}
         </h2>
         <p class="mt-1 text-sm text-gray-500">
             {{ __('Sign in with your email and password to continue.') }}

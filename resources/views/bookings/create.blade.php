@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-               <h2 class="font-bold text-2xl text-gray-900 leading-tight">
+                <h2 class="font-bold text-2xl text-gray-900 leading-tight">
                     {{ $merchant->business_name ?? 'Nail Studio' }}
                 </h2>
                 <p class="text-sm text-gray-500 mt-1">{{ $merchant->bio ?? 'Choose your service and pick an available date.' }}</p>
@@ -87,7 +87,7 @@
                     </div>
                 </div>
 
-                <form action="{{ route('tenant.booking.check-availability', $merchant->slug) }}" method="POST" class="space-y-6">
+                <form action="{{ route('tenant.booking.check-availability', $merchant->slug) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                     @csrf
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -137,6 +137,27 @@
                     </div>
 
                     <div>
+                        <label for="inspiration_images" class="block text-xs font-semibold uppercase text-gray-500 mb-2">
+                            Style Inspiration Pictures (At least 1 required)
+                        </label>
+                        <input
+                            type="file"
+                            name="inspiration_images[]"
+                            id="inspiration_images"
+                            accept="image/jpeg,image/png,image/jpg,image/webp"
+                            multiple
+                            required
+                            class="block w-full text-sm text-gray-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100 border border-gray-200 rounded-2xl p-2"
+                        >
+                        <p id="inspiration-count-hint" class="text-xs text-gray-500 mt-2">
+                            Selected: <span id="selected-count" class="font-semibold">0</span> / 1 minimum (up to 6 images, max 5MB each).
+                        </p>
+
+                        <!-- JS Image Preview Container -->
+                        <div id="inspiration-preview" class="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-4"></div>
+                    </div>
+
+                    <div>
                         <label class="block text-xs font-semibold uppercase text-gray-500 mb-2">Special Notes</label>
                         <textarea name="notes" rows="3" placeholder="Any design preferences or special requests..." class="w-full rounded-2xl border-gray-200 focus:border-pink-500 focus:ring-pink-500 text-sm p-3.5">{{ old('notes') }}</textarea>
                     </div>
@@ -163,6 +184,90 @@
                     dateInput.classList.remove('ring-2', 'ring-pink-500');
                 }, 1500);
             }
+        }
+
+        const inspirationInput = document.getElementById('inspiration_images');
+        const previewContainer = document.getElementById('inspiration-preview');
+        const countLabel = document.getElementById('selected-count');
+        const countHint = document.getElementById('inspiration-count-hint');
+        const bookingForm = inspirationInput ? inspirationInput.closest('form') : null;
+
+        let selectedFiles = new DataTransfer();
+
+        function renderPreviews() {
+            previewContainer.innerHTML = '';
+            const files = Array.from(selectedFiles.files);
+            countLabel.textContent = files.length;
+
+            if (files.length < 1) {
+                countHint.classList.remove('text-green-600');
+                countHint.classList.add('text-red-600');
+            } else {
+                countHint.classList.remove('text-red-600');
+                countHint.classList.add('text-green-600');
+            }
+
+            files.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const card = document.createElement('div');
+                    card.className = 'relative group rounded-2xl overflow-hidden border border-gray-200 aspect-square bg-gray-50';
+
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.alt = file.name;
+                    img.className = 'w-full h-full object-cover';
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.innerHTML = '&times;';
+                    removeBtn.title = 'Remove image';
+                    removeBtn.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-red-600 transition';
+                    removeBtn.addEventListener('click', () => {
+                        const updated = new DataTransfer();
+                        Array.from(selectedFiles.files).forEach((f, i) => {
+                            if (i !== index) updated.items.add(f);
+                        });
+                        selectedFiles = updated;
+                        inspirationInput.files = selectedFiles.files;
+                        renderPreviews();
+                    });
+
+                    card.appendChild(img);
+                    card.appendChild(removeBtn);
+                    previewContainer.appendChild(card);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (inspirationInput) {
+            inspirationInput.addEventListener('change', () => {
+                const incoming = Array.from(inspirationInput.files);
+                for (const file of incoming) {
+                    if (selectedFiles.files.length >= 6) break;
+                    const duplicate = Array.from(selectedFiles.files).some(
+                        (existing) => existing.name === file.name && existing.size === file.size
+                    );
+                    if (!duplicate) {
+                        selectedFiles.items.add(file);
+                    }
+                }
+                inspirationInput.files = selectedFiles.files;
+                renderPreviews();
+            });
+        }
+
+        if (bookingForm) {
+            bookingForm.addEventListener('submit', (e) => {
+                if (selectedFiles.files.length < 1) {
+                    e.preventDefault();
+                    countHint.classList.remove('text-gray-500');
+                    countHint.classList.add('text-red-600', 'font-semibold');
+                    inspirationInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    alert('Please upload at least 1 inspiration picture before proceeding.');
+                }
+            });
         }
     </script>
     @endpush

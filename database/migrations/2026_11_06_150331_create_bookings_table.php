@@ -33,10 +33,10 @@ return new class extends Migration
             $table->string('checkout_request_id')->nullable(); // For tracking STK Push
             $table->enum('status', ['pending', 'confirmed', 'completed', 'cancelled'])->default('pending');
             $table->text('notes')->nullable();
-            $table->timestamps();
-
             // Fast index to check daily capacity (max 10 limit)
             $table->index('booking_date');
+            $table->json('inspiration_images')->nullable(); //inspiration images for the bookings
+            $table->timestamps();
         });
     }
 

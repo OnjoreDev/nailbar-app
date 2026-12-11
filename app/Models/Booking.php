@@ -24,11 +24,13 @@ class Booking extends Model
         'checkout_request_id',
         'status',
         'notes',
+        'inspiration_images'
     ];
 
     protected $casts = [
         'booking_date' => 'date',
         'deposit_amount' => 'decimal:2',
+        'inspiration_images' => 'array'
     ];
 
     public function service()

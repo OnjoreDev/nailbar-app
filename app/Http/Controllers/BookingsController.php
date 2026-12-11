@@ -42,6 +42,8 @@ class BookingsController extends Controller
             'service_id'    => 'required|exists:services,id',
             'booking_date'  => 'required|date|after_or_equal:today',
             'notes'         => 'nullable|string|max:500',
+            'inspiration_images'   => 'required|array|min:1|max:6',
+            'inspiration_images.*' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
 
         // Check duplicate booking constraint
@@ -70,6 +72,12 @@ class BookingsController extends Controller
                 'date' => $request->booking_date
             ]);
         }
+        $storedImages = [];
+        if ($request->hasFile('inspiration_images')) {
+            foreach ($request->file('inspiration_images') as $file) {
+                $storedImages[] = $file->store("bookings/inspiration/{$merchant->id}", 'public');
+            }
+        }
 
         session([
             'draft_booking' => [
@@ -81,6 +89,7 @@ class BookingsController extends Controller
                 'booking_date'   => $request->booking_date,
                 'deposit_amount' => 500.00,
                 'notes'          => $request->notes,
+                'inspiration_images' => $storedImages,
             ]
         ]);
 
